@@ -7,16 +7,16 @@ Full-stack licensing platform:
 - **loader** — C++ Win32 GUI that authenticates, stays signed in across runs, and launches the cheat.
 
 ```
-├── frontend/      # deploys to Vercel
-├── backend/       # deploys to Render
-├── loader/        # compiles locally with MSVC
-├── render.yaml    # one-click Render blueprint
-└── DEPLOYMENT.md  # full step-by-step guide
+├── frontend/           # deploys to Vercel (vercel.json)
+├── backend/            # deploys to Fly.io (fly.toml + Dockerfile)
+├── loader/             # compiles locally with MSVC
+├── render.yaml         # optional Render blueprint (paid tier)
+└── DEPLOYMENT.md       # full step-by-step guide
 ```
 
 ---
 
-## Ship it (GitHub → Render → Vercel)
+## Ship it (GitHub → Fly.io → Vercel)
 
 ### 1. Push this folder to GitHub
 
@@ -33,30 +33,45 @@ git remote add origin https://github.com/<your-username>/cs2ware.git
 git push -u origin main
 ```
 
-### 2. Deploy the API on Render
+### 2. Deploy the API on Fly.io
 
-1. Go to <https://dashboard.render.com/blueprints>.
-2. **New Blueprint Instance** → pick the repo you just pushed.
-3. Render reads `render.yaml` and creates a Docker web service + a 1 GB persistent disk.
-4. Before clicking **Apply**, fill in the two env vars that aren't pre-filled:
-   - `ADMIN_BOOTSTRAP_PASSWORD` — password for the `admin` account.
-   - `ALLOWED_ORIGINS` — leave blank for now, come back after Vercel.
-5. Wait ~3 minutes. Your API goes live at `https://cs2ware-api.onrender.com` (your name will differ).
-6. Verify: open `/api/health` in the browser — should return `{"ok":true,...}`.
+One-time setup — install the CLI, sign up (credit card required for
+anti-abuse, free tier is not charged):
+```powershell
+iwr https://fly.io/install.ps1 -useb | iex
+# close & reopen PowerShell so flyctl is on PATH
+flyctl auth signup   # or: flyctl auth login
+```
+
+Deploy:
+```powershell
+cd C:\Users\evanb\Downloads\cs2ware_platform\backend
+.\deploy-to-fly.bat your-admin-password-here
+```
+
+The script creates the app, a 1 GB persistent volume, generates a random
+`JWT_SECRET`, and deploys. When it finishes you get a URL like
+`https://cs2ware-api.fly.dev` — verify with `/api/health`.
+
+> If the app name is taken, edit `backend/fly.toml` and change
+> `app = 'cs2ware-api'` to something unique, then rerun the script.
 
 ### 3. Deploy the website on Vercel
 
 1. Go to <https://vercel.com/new>, import the same repo.
 2. **Root Directory**: `frontend`. Vercel auto-detects Vite.
-3. Add one env var: `VITE_API_URL = https://cs2ware-api.onrender.com` (no trailing slash).
+3. Add one env var: `VITE_API_URL = https://cs2ware-api.fly.dev` (no trailing slash, use your real Fly URL).
 4. **Deploy**. You get a URL like `https://cs2ware-xxx.vercel.app`.
-5. **Go back to Render**, set `ALLOWED_ORIGINS` to your Vercel URL, redeploy.
+5. **Whitelist that URL on Fly** so the browser can call the API:
+   ```powershell
+   flyctl secrets set ALLOWED_ORIGINS="https://cs2ware-xxx.vercel.app"
+   ```
 
 ### 4. Rebuild the loader with the production URL
 
 ```powershell
 cd loader
-.\build-prod.bat cs2ware-api.onrender.com
+.\build-prod.bat cs2ware-api.fly.dev
 ```
 
 Ships `loader\out\cs2ware_loader.exe` that talks to your live API over HTTPS,

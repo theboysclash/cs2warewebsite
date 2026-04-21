@@ -1,0 +1,52 @@
+# ─────────────────────────────────────────────────────────────────────
+# Fly.io app config for the cs2ware backend.
+#
+#   `app` must be globally unique — `fly launch` will offer to rename it
+#   if it's already taken. Edit the name here before deploying if you
+#   want something specific.
+# ─────────────────────────────────────────────────────────────────────
+
+app            = 'cs2ware-api'
+primary_region = 'ord'        # Chicago. pick the closest: ord, iad, lax, lhr, ams, fra, nrt, syd
+
+[build]
+  # Uses the Dockerfile in this directory.
+
+[env]
+  NODE_ENV                 = 'production'
+  HOST                     = '0.0.0.0'
+  PORT                     = '4000'
+  DATA_DIR                 = '/app/data'
+  ADMIN_BOOTSTRAP_USERNAME = 'admin'
+  CASHAPP_HANDLE           = 'diddyblud212'
+  CASHAPP_DISPLAY_NAME     = 'cs2ware'
+  ORDER_EXPIRE_MINUTES     = '60'
+  # JWT_SECRET, ADMIN_BOOTSTRAP_PASSWORD, ALLOWED_ORIGINS are secrets —
+  # set via `fly secrets set ...` so they aren't stored in git.
+
+[http_service]
+  internal_port         = 4000
+  force_https           = true
+  auto_stop_machines    = 'stop'
+  auto_start_machines   = true
+  min_machines_running  = 0
+  processes             = ['app']
+
+  # Wake the machine (if stopped) and check /api/health.
+  [[http_service.checks]]
+    interval     = '30s'
+    timeout      = '5s'
+    grace_period = '10s'
+    method       = 'GET'
+    path         = '/api/health'
+
+# Persistent volume for data.sqlite — survives deploys and restarts.
+[[mounts]]
+  source      = 'cs2ware_data'
+  destination = '/app/data'
+  initial_size = '1'          # 1 GB (fly free tier includes 3 GB total)
+
+[[vm]]
+  cpu_kind  = 'shared'
+  cpus      = 1
+  memory_mb = 256             # bump to 512 if the DB gets big
