@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+
+/* Sharp, gamesense-style controls */
+.card    { @apply bg-surface border border-border rounded-md shadow-card; }
+.btn     { @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-sm border border-border bg-surface hover:bg-border transition; }
+.btn-acc { @apply bg-accent text-black border-accent hover:bg-[#f1de9a]; }
+.btn-red { @apply bg-[#3b1418] text-danger border-[#5a1a20] hover:bg-[#4a1a20]; }
+.input   { @apply w-full bg-bgalt border border-border rounded-sm px-3 py-2 text-sm outline-none focus:border-accent; }
+.label   { @apply text-xs uppercase tracking-wider text-white/50 mb-1 block; }
+.pill    { @apply px-2 py-0.5 text-[11px] font-mono rounded-sm border; }

@@ -1,0 +1,47 @@
+# Render.com blueprint
+# https://render.com/docs/blueprint-spec
+#
+# After pushing this repo to GitHub:
+#   1. go to https://dashboard.render.com/blueprints
+#   2. "New Blueprint Instance" → pick this repo
+#   3. Render reads this file, creates a web service + a persistent disk
+#   4. set the env vars marked sync:false below in the dashboard
+#   5. grab the service URL (e.g. cs2ware-api.onrender.com) and paste it
+#      into the frontend's VITE_API_URL in Vercel
+
+services:
+  - type: web
+    name: cs2ware-api
+    runtime: docker
+    plan: free                    # upgrade to 'starter' for always-on
+    dockerfilePath: backend/Dockerfile
+    dockerContext: backend
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: cs2ware-data
+      mountPath: /app/data        # matches DATA_DIR in the Dockerfile
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 4000
+      - key: DATA_DIR
+        value: /app/data
+      - key: JWT_SECRET
+        generateValue: true        # Render creates a strong secret
+      - key: ADMIN_BOOTSTRAP_USERNAME
+        value: admin
+      - key: ADMIN_BOOTSTRAP_PASSWORD
+        sync: false                # set in dashboard (do NOT commit)
+      - key: CASHAPP_HANDLE
+        value: diddyblud212
+      - key: CASHAPP_DISPLAY_NAME
+        value: cs2ware
+      - key: ORDER_EXPIRE_MINUTES
+        value: 60
+      - key: ALLOWED_ORIGINS
+        sync: false                # set to your Vercel URL(s)

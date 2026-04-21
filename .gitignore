@@ -1,0 +1,19 @@
+node_modules/
+dist/
+build/
+
+# secrets + local db
+.env
+.env.local
+backend/data.sqlite
+backend/data.sqlite-*
+
+# compiled binaries (keep them out of git — serve them yourself)
+backend/public/download/*.exe
+loader/out/
+loader/*.obj
+
+# misc
+*.log
+.DS_Store
+Thumbs.db
